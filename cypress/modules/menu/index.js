@@ -1,17 +1,16 @@
 class Menu {
-    navegarParaLogin() {
-        cy.get('a[href="/login"]').click()
-    }
+  navegarParaLogin() {
+    cy.get('a[href="/login"]').click()
+  }
 
-    efetuarLogout() {
-        cy.get('i.fa-user').parent().should('contain', 'QA tester')
-    }
+  efetuarLogout() {
+    cy.get('a[href="/logout"]').should('be.visible').click()
 
-    navegarParaCarrinho() {
-        cy.get('u').click()
+  }
 
-    }
-
+  navegarParaCarrinho() {
+    cy.get('a[href="/view_cart"]').contains('Cart').click({ force: true })
+  }
 }
 
 export default new Menu()

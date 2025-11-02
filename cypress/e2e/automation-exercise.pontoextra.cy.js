@@ -1,156 +1,86 @@
-/// <reference types="cypress"/>
-
-const timesTamp = new Date().getTime()
-
-import userData from '../fixtures/example.json'
-
-import {
-    getRandomNumber,
-    getRandomEmail
-} from '../support/helpers'
-
-import { faker } from '@faker-js/faker'
-
-
-
-
-
-
 describe('Automation Exercise', () => {
     beforeEach(() => {
-        cy.visit('https://automationexercise.com')
-        cy.xpath('//a[@href="/login"]').click();
+        cy.visit('https://www.automationexercise.com/')
+        cy.get('a[href="/login"]').click()
+    })
 
-
-
-    });
     it('Cadastrar um usuário', () => {
+        const timestamp = new Date().getTime()
+        const user = createRandomUser();
 
-
-        cy.xpath('//input[@data-qa="signup-name"]').type('QA tester');
-        cy.xpath('//input[@data-qa="signup-email"]').type(getRandomEmail());
-
-        cy.xpath('//button[contains(text(), "Signup")]').click();
-
-        // radio ou checkboxes -> check
-        // cy.get ('#id_gender1').check()
+        cy.xpath('//input[@data-qa="signup-name"]').type(faker.internet.username());
+        cy.xpath('//input[@data-qa="signup-email"]').type(faker.internet.email());
+        cy.xpath('//button[contains(text(),"Signup")]').click();
         cy.xpath('//input[@type="radio" and @value="Mrs"]').check();
-
-        cy.xpath('//input[@id="password"]').type('12345', { log: false });
-
-        // para comboboxes ou selects -> select
-
-        cy.xpath('//input[@id="first_name"]').type(faker.person.firstName());
-        cy.xpath('//input[@id="last_name"]').type(faker.person.lastName());
-        cy.xpath('//input[@id="company"]').type(`PGATS ${faker.company.name()}`);
-        cy.xpath('//input[@id="address1"]').type(faker.location.streetAddress());
+        cy.xpath('//input[@id="password"]').type('123456', { log: false });
+        cy.xpath('//select[@data-qa="days"]').select('12');
+        cy.xpath('//select[@data-qa="months"]').select('September');
+        cy.xpath('//select[@data-qa="years"]').select('1988');
+        cy.xpath('//input[@type="checkbox" and @id="newsletter"]').check();
+        cy.xpath('//input[@type="checkbox" and @id="optin"]').check();
+        cy.xpath('//input[@id="first_name"]').type('Bob');
+        cy.xpath('//input[@id="last_name"]').type('Narciso Pipoca');
+        cy.xpath('//input[@id="company"]').type('Pgats');
+        cy.xpath('//input[@id="address1"]').type('Avenida Selenium, num 2004');
         cy.xpath('//select[@id="country"]').select('Canada');
-        cy.xpath('//input[@id="state"]').type(faker.location.state());
-        cy.xpath('//input[@id="city"]').type(faker.location.city());
-        cy.xpath('//input[@data-qa="zipcode"]').type(faker.location.zipCode());
+        cy.xpath('//input[@id="state"]').type('California');
+        cy.xpath('//input[@id="city"]').type('Los Angeles');
+        cy.xpath('//input[@data-qa="zipcode"]').type('90001');
         cy.xpath('//input[@data-qa="mobile_number"]').type('111 222 333');
-
         cy.xpath('//button[@data-qa="create-account"]').click();
+        
+        cy.url().should('includes', 'account_created');
+        cy.xpath('//b[contains(text(),"Account Created!")]').should('be.visible');
+        cy.xpath('//h2[@data-qa="account-created"]').should('have.text', 'Account Created!');
 
-        // Assert
+        cy.xpath('//*[@data-qa="continue-button"]').should('be.visible').click();
 
-        cy.url().should('includes', 'account_created')
-
-        cy.contains('b', 'Account Created!')
-
-
-    });
-    /// e mail: 
-
-    it('Login do Usuário com email e senha corretos', () => {
-
-
-        cy.xpath('//input[@data-qa="login-email"]').type('qa-tester-1760562472318@test.com');
-        cy.xpath('//input[@data-qa="login-password"]').type('12345');
-        cy.xpath('//button[@data-qa="login-button"]').click();
-
-        const nomeDoUsuario = "QA tester"
-
-        cy.xpath('//i[contains(@class, "fa-user")]/parent::*').should('contain.text', nomeDoUsuario);
-        cy.xpath('//a[@href="/logout"]').should('be.visible');
-
-        cy.get(':nth-child(10) > a')
-            .should('be.visible')
-            .and('have.text', ` Logged in as ${nomeDoUsuario}`);
-
-
-        cy.xpath(`//b[text()="${nomeDoUsuario}"]`).should('exist');
-
-
-
-
-
+        cy.contains('Logged in as');
     });
 
-    it('Login do Usuário com email e senha corretos', () => {
-
-
-        cy.xpath('//input[@data-qa="login-email"]').type('qa-tester-1760562472318@test.com');
-        cy.xpath('//input[@data-qa="login-password"]').type('2345');
-        cy.xpath('//button[@data-qa="login-button"]').click();
-
-        cy.xpath('//div[contains(@class, "login-form")]//form//p')
-            .should('contain', 'Your email or password is incorrect!')
-
+    it('Login de usuário com email e senha corretos', () => {
+        cy.xpath('//input[@data-qa="login-email"]').type('usuario@qa.com');
+        cy.xpath('//input[@data-qa="login-password"]').type('123456');
+        cy.xpath('//button[contains(text(),"Login")]').click();
+        cy.contains('Logged in as').should('be.visible');
+        cy.xpath('//i[contains(@class,"fa-user")]').parent().should('contain','usuario QA');
     });
 
-    it('Logout de Usuário', () => {
-
-
-        cy.xpath('//input[@data-qa="login-email"]').type('qa-tester-1760562472318@test.com');
-        cy.xpath('//input[@data-qa="login-password"]').type('12345');
-        cy.xpath('//button[@data-qa="login-button"]').click();
-
-        cy.xpath('//a[i[contains(@class, "fa-user")] and contains(., "QA tester")]')
-            .should('contain', 'QA tester')
-
-        cy.xpath('//a[@href="/logout"]').should('be.visible').click();
-
-        cy.url().should('contain', 'login')
-        cy.contains('Login to your account')
-
-        cy.xpath('//a[@href="/logout"]').should('not.exist');
-        cy.xpath('//a[@href="/login"]').should('contain.text', 'Signup / Login');
-
-
-
+    it('Login de usuário com email e senha incorretos', () => {
+        cy.xpath('//input[@data-qa="login-email"]').type('qa_errado@qa.com');
+        cy.xpath('//input[@data-qa="login-password"]').type('123456');
+        cy.xpath('//button[contains(text(),"Login")]').click();
+        cy.contains('Your email or password is incorrect!').should('be.visible');
     });
+
+    it('Logout Usuário', () => {
+        cy.xpath('//input[@data-qa="login-email"]').type('usuario@qa.com');
+        cy.xpath('//input[@data-qa="login-password"]').type('123456');
+        cy.xpath('//button[contains(text(),"Login")]').click();
+        cy.contains('Logged in as').should('be.visible');
+        cy.xpath('//a[@href="/logout"]').click();
+        cy.contains('Signup / Login');
+    });
+
 
     it('Cadastrar usuário com email existente no sistema', () => {
+        cy.xpath('//input[@data-qa="signup-name"]').type('Tester QA');
+        cy.xpath('//input[@data-qa="signup-email"]').type('usuario@qa.com');
+        cy.xpath('//button[contains(text(),"Signup")]').click();
+        cy.contains('Email Address already exist!').should('be.visible');
+    });  
+    
+    it('Enviar um formulário de contato com upload de arquivo', () => {
+        cy.visit('https://www.automationexercise.com/contact_us');
+        cy.xpath('//input[@data-qa="name"]').type(userDataContact.name);
+        cy.xpath('//input[@data-qa="email"]').type(userDataContact.email);
+        cy.xpath('//input[@data-qa="subject"]').type(userDataContact.subject);
+        cy.xpath('//textarea[@data-qa="message"]').type(userDataContact.yourmessage);
 
+        cy.get('[name="upload_file"]').attachFile('contac_us_data.json');
 
-
-        cy.xpath('//input[@data-qa="signup-name"]').type('QA tester');
-        cy.xpath('//input[@data-qa="signup-email"]').type('qa-tester-1760562472318@test.com');
-
-        cy.xpath('//button[contains(text(), "Signup")]').click();
-
-        cy.xpath('//div[contains(@class, "signup-form")]//form//p')
-            .should('contain.text', 'Email Address already exist!');
-
-
-
-
-
+        cy.xpath('//*[@data-qa="submit-button"]').should('be.visible').click();
+        cy.contains('Success! Your details have been submitted successfully.').should('be.visible');
     });
-
-
-
-
+    
 });
-
-/// <reference types="cypress-xpath" />
-
-/// <reference types="cypress" />
-/// <reference types="cypress-xpath" />
-
-
-
-
-
-

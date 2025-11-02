@@ -4,43 +4,27 @@
 const timesTamp = new Date().getTime()
 
 import userData from '../fixtures/example.json'
-
-
-   
 import menu from '../modules/menu'
 import login from '../modules/login'
 import cadastro from '../modules/cadastro'
 
-
-
-
-
 describe('Automation Exercise', () => {
     beforeEach(() => {
         cy.visit('https://automationexercise.com')
-        menu.navegarParaLogin()
-
-        
-        
+        menu.navegarParaLogin()  
     });
+
     it('Cadastrar um usuário', () => {
         login.preencherFormularioDePreCadastro()
-
-        
         cadastro.preencherFormularioDeCadastroCompleto()
         // radio ou checkboxes -> check
         // cy.get ('#id_gender1').check()
-        
-    
 
     cy.contains('b','Account Created!')
     
-
     });
-/// e mail: 
 
     it('Login do Usuário com email e senha corretos', () => {
-     
 
         //cy.get('[data-qa="login-email"]').type('qa-tester-1760562472318@test.com')
         //cy.get('[data-qa="login-password"]').type('12345')
@@ -57,15 +41,9 @@ describe('Automation Exercise', () => {
 
         cy.contains('b',userData.name)
         cy.contains(`Logged in as ${userData.name}`).should('be.visible')
-
-
-
-        
     });
 
     it('Login do Usuário com email e senha incorretos', () => {
-       
-
         //cy.get('[data-qa="login-email"]').type('qa-tester-1760562472318@test.com')
         //cy.get('[data-qa="login-password"]').type('2345')
         //cy.get('[data-qa="login-button"]').click()
@@ -77,8 +55,6 @@ describe('Automation Exercise', () => {
     });
 
     it('Logout de Usuário', () => {
-       
-
         //cy.get('[data-qa="login-email"]').type('qa-tester-1760562472318@test.com')
         //cy.get('[data-qa="login-password"]').type('12345')
         
@@ -95,26 +71,15 @@ describe('Automation Exercise', () => {
 
         cy.get('a[href="/logout"]').should('not.exist')
         cy.get('a[href="/login"]').should('contain','Signup / Login')
-
-
-        
     });
 
     it('Cadastrar usuário com email existente no sistema', () => {
-
-      
-
         cy.get('[data-qa="signup-name"]').type('QA tester')
         cy.get('[data-qa="signup-email"]').type('qa-tester-1760562472318@test.com')
 
         cy.contains('button','Signup').click()
 
         cy.get('.signup-form > form > p').should('contain', 'Email Address already exist!')
-
-        
-
-
-        
     });
 
     it.only('Enviar um Formulario de Contato com upload de arquivo', () => {
@@ -132,13 +97,6 @@ describe('Automation Exercise', () => {
         cy.get('[data-qa="submit-button"]').click()
 
         cy.get('.status').should('be.visible')
-        cy.get('.status').should('have.text','Success! Your details have been submitted successfully.')
-
-
-
-
-        
+        cy.get('.status').should('have.text','Success! Your details have been submitted successfully.') 
     });
-
-    
 });

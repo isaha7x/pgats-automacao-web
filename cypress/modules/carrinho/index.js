@@ -10,8 +10,6 @@ class Carrinho {
     clicarNoBotaoFazerPedido() {
         cy.get('a[href="/payment"]').should('contain', 'Place Order').click()
     }
-
-
 }
 
 export default new Carrinho()

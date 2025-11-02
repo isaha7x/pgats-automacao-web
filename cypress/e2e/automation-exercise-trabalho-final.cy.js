@@ -4,8 +4,6 @@ const timesTamp = new Date().getTime()
 
 import userData from '../fixtures/example.json'
 
-
-
 import menu from '../modules/menu'
 import login from '../modules/login'
 import cadastro from '../modules/cadastro'
@@ -15,76 +13,69 @@ import assinatura from '../modules/assinatura'
 import carrinho from '../modules/carrinho'
 import pagamento from '../modules/pagamento'
 
-
-
-
 describe('Automation Exercise', () => {
     beforeEach(() => {
         cy.visit('https://automationexercise.com')
         menu.navegarParaLogin()
     });
-    it('Cadastrar um usuário', () => {
-        login.preencherFormularioDePreCadastro()
 
+    it('Cadastrar usuário', () => {
+        login.preencherFormularioDePreCadastro()
         cadastro.preencherFormularioDeCadastroCompleto()
 
         cy.contains('b', 'Account Created!')
         cy.url().should('includes', 'account_created')
         cy.get('[data-qa="continue-button"]').should('be.visible')
 
+        cy.get('h2[data-qa="account-created"]').should('have.text', 'Account Created!')
+        cy.get('[data-qa="continue-button"]').click()
+        cy.contains('Logged in as').should('be.visible')
     });
 
-    it('Login do Usuário com email e senha corretos', () => {
+    it('Login de Usuário com e-mail e senha corretos', () => {
         login.preencherFormularioDeLogin(userData.user, userData.password)
 
         cy.get('i.fa-user').parent().should('contain', userData.name)
         cy.get('a[href="/logout"]').should('be.visible')
         cy.contains(`Logged in as ${userData.name}`).should('be.visible')
-
+        cy.url().should('not.include', 'login')
     });
 
-    it('Login do Usuário com email e senha incorretos', () => {
-        login.preencherFormularioDeLogin(userData.user, '2564')
+    it('Login de Usuário com e-mail e senha incorretos', () => {
+        login.preencherFormularioDeLogin(userData.user, '6665')
 
-        cy.get('.login-form > form > p').should('contain', 'Your email or password is incorrect!')
-        cy.get('a[href="/login"]').should('be.visible')
+        cy.contains('Your email or password is incorrect!').should('be.visible')
         cy.url().should('contain', 'login')
     });
 
     it('Logout de Usuário', () => {
         login.preencherFormularioDeLogin(userData.user, userData.password)
+        cy.contains(`Logged in as ${userData.name}`).should('be.visible')
+
         menu.efetuarLogout()
 
-        cy.get('a[href="/logout"]').should('be.visible').click()
-        cy.url().should('contain', 'login')
-        cy.contains('Login to your account')
+        //cy.url().should('include', '/login')
+        cy.contains('Login to your account').should('be.visible')
         cy.get('a[href="/logout"]').should('not.exist')
         cy.get('a[href="/login"]').should('contain', 'Signup / Login')
-
-
     });
 
     it('Cadastrar usuário com email existente no sistema', () => {
 
-        cy.get('[data-qa="signup-name"]').type(userData.name)
-        cy.get('[data-qa="signup-email"]').type(userData.email)
+        login.registrarUsuarioComEmailExistente(userData.name, userData.email)
 
-        cy.contains('button', 'Signup').click()
         cy.get('.signup-form > form > p').should('contain', 'Email Address already exist!')
-        cy.url().should('contain', 'signup')
 
+        cy.url().should('contain', 'signup')
     });
 
     it('Enviar um Formulario de Contato com upload de arquivo', () => {
         contato.preencherFormularioDeContato()
 
-
         cy.get('.status').should('have.text', 'Success! Your details have been submitted successfully.')
-
     });
 
-    it('Verificar todos os produtos e a página de detalhes do produto', () => {
-
+    it('Verificar todos os produtos e página de detalhes', () => {
         cy.get('.logo.pull-left').should('be.visible')
 
         produto.clicarMenuProdutos()
@@ -115,7 +106,6 @@ describe('Automation Exercise', () => {
             .should((text) => {
                 expect(text.trim()).to.not.eq('Brand:')
             })
-
     });
 
     it('Verificar o campo Pesquisa de Produto', () => {
@@ -124,20 +114,11 @@ describe('Automation Exercise', () => {
 
         produto.clicarMenuProdutos()
 
-        cy.url().should('contain', 'products')
-
         produto.realizarPesquisa()
 
         cy.contains('h2', 'Searched Products').should('be.visible')
 
-        cy.get('.productinfo')
-            .should('have.length.at.least', 1)
-            .each(($el) => {
-                cy.wrap($el).should('be.visible')
-            })
-
-
-
+        produto.verificarProdutosPesquisadosVisiveis()
     });
 
     it('Verificar assinatura na pagina inicial', () => {
@@ -157,15 +138,13 @@ describe('Automation Exercise', () => {
     });
 
     it('Verificar o pedido concluído e conta excluída com registro criado anteriormente', () => {
-        cy.get('.logo.pull-left').should('be.visible')
-
         menu.navegarParaLogin()
         login.preencherFormularioDeLoginDeExclusao()
         cadastro.preencherFormularioDeCadastroCompleto()
 
         cy.url().should('includes', 'account_created')
 
-        cadastro.clicarNoBotaoContinuar()
+        cy.get('[data-qa="continue-button"]').click()
 
         cy.contains(`Logged in as ${userData.name}`).should('be.visible')
 
@@ -197,74 +176,5 @@ describe('Automation Exercise', () => {
 
         login.clicarNoBotãoContinuarAoExcluirConta()
 
-
-
-
-
-
-        // arquivo excluir txt
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 })

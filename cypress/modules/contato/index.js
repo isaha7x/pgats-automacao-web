@@ -8,6 +8,7 @@ class Contato {
         cy.get('[data-qa="name"]').type(userData.name)
         cy.get('[data-qa="email"]').type(userData.email)
         cy.get('[data-qa="subject"]').type(userData.subject)
+        cy.get('[data-qa="message"]').type('Oie, teste teste')
 
         cy.fixture('example.json').as('arquivo')
 
@@ -15,9 +16,7 @@ class Contato {
 
         cy.get('[data-qa="submit-button"]').click()
         cy.get('.status').should('be.visible')
-
     }
-
 }
 
 export default new Contato()

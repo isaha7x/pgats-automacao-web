@@ -12,21 +12,13 @@ import {
 
 import { faker } from '@faker-js/faker'
 
-
-
-
-
-
 describe('Automation Exercise', () => {
     beforeEach(() => {
         cy.visit('https://automationexercise.com')
         cy.get('a[href="/login"').click()
-
-
-
     });
-    it('Cadastrar um usuário', () => {
 
+    it('Cadastrar um usuário', () => {
 
         cy.get('[data-qa="signup-name"]').type('QA tester')
 
@@ -34,14 +26,9 @@ describe('Automation Exercise', () => {
 
         cy.contains('button', 'Signup').click()
 
-        // radio ou checkboxes -> check
-        // cy.get ('#id_gender1').check()
         cy.get('input[type=radio]').check('Mrs')
 
         cy.get('input#password').type('12345', { log: false })
-
-
-        // para comboboxes ou selects -> select
 
         cy.get('[data-qa=days]').select('20')
         cy.get('[data-qa=months]').select('September')
@@ -67,14 +54,10 @@ describe('Automation Exercise', () => {
         cy.url().should('includes', 'account_created')
 
         cy.contains('b', 'Account Created!')
-
-
     });
+
     /// e mail: 
-
     it('Login do Usuário com email e senha corretos', () => {
-
-
         cy.get('[data-qa="login-email"]').type('qa-tester-1760562472318@test.com')
         cy.get('[data-qa="login-password"]').type('12345')
         cy.get('[data-qa="login-button"]').click()
@@ -90,26 +73,17 @@ describe('Automation Exercise', () => {
 
         cy.contains('b', nomeDoUsuario)
         cy.contains(`Logged in as ${nomeDoUsuario}`).should('be.visible')
-
-
-
-
     });
 
     it('Login do Usuário com email e senha corretos', () => {
-
-
         cy.get('[data-qa="login-email"]').type('qa-tester-1760562472318@test.com')
         cy.get('[data-qa="login-password"]').type('2345')
         cy.get('[data-qa="login-button"]').click()
 
         cy.get('.login-form > form > p').should('contain', 'Your email or password is incorrect!')
-
     });
 
     it('Logout de Usuário', () => {
-
-
         cy.get('[data-qa="login-email"]').type('qa-tester-1760562472318@test.com')
         cy.get('[data-qa="login-password"]').type('12345')
 
@@ -123,25 +97,15 @@ describe('Automation Exercise', () => {
 
         cy.get('a[href="/logout"]').should('not.exist')
         cy.get('a[href="/login"]').should('contain', 'Signup / Login')
-
-
-
     });
 
     it('Cadastrar usuário com email existente no sistema', () => {
-
-
-
         cy.get('[data-qa="signup-name"]').type('QA tester')
         cy.get('[data-qa="signup-email"]').type('qa-tester-1760562472318@test.com')
 
         cy.contains('button', 'Signup').click()
 
         cy.get('.signup-form > form > p').should('contain', 'Email Address already exist!')
-
-
-
-
 
     });
 
@@ -162,19 +126,12 @@ describe('Automation Exercise', () => {
         cy.get('.status').should('be.visible')
         cy.get('.status').should('have.text', 'Success! Your details have been submitted successfully.')
 
-
-
-
-
     });
 
     /// <reference types="cypress-xpath" />
 
     /// <reference types="cypress" />
     /// <reference types="cypress-xpath" />
-
-
-
 });
 
 
